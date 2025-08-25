@@ -1,6 +1,6 @@
 # Introduction to Machine Learning Exam: Rune Classification
 **Authors:** Evert Duipmans, Folkert van Vliet and Jeroen Linssen<br>
-**Date:** 20-07-2023
+**Date:** 25-08-2025
 
 Goal of the project is to write a rune recognizer using Scikit-Image and Scikit-Learn. The additional packages that you need are Python 3.9 (or higher), Jupyter, NumPy, Pandas, Matplotlib, Pickle, Joblib and optionally Seaborn. If you want to use other packages, please discuss with your course teacher.
 
