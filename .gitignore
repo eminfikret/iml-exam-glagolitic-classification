@@ -54,3 +54,6 @@ pip-wheel-metadata
 /poetry.toml
 
 poetry/core/*
+
+# Jupyter Notebook checkpoints
+notebooks/.ipynb_checkpoints/
