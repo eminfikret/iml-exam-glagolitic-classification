@@ -56,4 +56,5 @@ pip-wheel-metadata
 poetry/core/*
 
 # Jupyter Notebook checkpoints
-notebooks/.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+**/__pycache__/
