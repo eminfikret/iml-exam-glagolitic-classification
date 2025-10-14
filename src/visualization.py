@@ -85,13 +85,20 @@ def plot_feature_differences(df, feature_cols, label_col="Label", agg="mean"):
     plt.tight_layout()
     plt.show()
 
-def plot_feature_distributions(df, feature_cols=None, label_col="Label"):
+def plot_feature_distributions(df, feature_cols=None, label_col="Label", kind="strip"):
     if feature_cols is None:
         feature_cols = [c for c in df.columns if c not in ["Image", label_col]]
 
     for col in feature_cols:
         plt.figure(figsize=(12, 5))
-        sns.stripplot(x=label_col, y=col, data=df)
+        
+        if kind == "strip":
+            sns.stripplot(x=label_col, y=col, data=df)
+        elif kind == "box":
+            sns.boxplot(x=label_col, y=col, data=df)
+        else:
+            raise ValueError(f"Unknown kind: {kind}")
+        
         plt.title(f"{col} per {label_col}")
         plt.ylabel(col)
         plt.xticks(rotation=90)
