@@ -7,8 +7,10 @@ from skimage.measure import find_contours
 from src.measure import get_max_region
 from src.utils import get_unique_sample
 
-def show_sample(df, col="Image", overlay_fn=None):
-    df = get_unique_sample(df)
+# TODO: break downn methods
+def show_sample(df, col="Image", overlay_fn=None, unique_sample=True, title="Label"):
+    if unique_sample:
+        df = get_unique_sample(df)
 
     n = len(df)
     cols, rows = 6, int(np.ceil(n / 6))
@@ -18,7 +20,12 @@ def show_sample(df, col="Image", overlay_fn=None):
     for i, row in enumerate(df.itertuples()):
         ax = axes[i]
         ax.imshow(getattr(row, col), cmap="gray")
-        ax.set_title(row.Label)
+        
+        if title == "Label":
+            ax.set_title(row.Label)
+        elif title == "File":
+            ax.set_title(row.File, fontsize=6)
+
         if overlay_fn:
             overlay_fn(ax, getattr(row, col), row.Label)
 
@@ -26,6 +33,21 @@ def show_sample(df, col="Image", overlay_fn=None):
         axes[j].axis("off")
 
     plt.tight_layout(); plt.show()
+
+
+def show_outliers(df, feature_cols=None, overlay_fn=None, k=1.5):
+    for feature in feature_cols:
+        # TODO: make this a method for feature analysis 1
+        q1, q3 = df[feature].quantile([0.25, 0.75])
+        iqr = q3 - q1
+        lower, upper = q1 - k * iqr, q3 + k * iqr
+        outliers = df[(df[feature] < lower) | (df[feature] > upper)]
+
+        print(f"\nFeature: {feature}")
+        print(f"Found {len(outliers)} outliers")
+
+        if len(outliers) > 0:
+            show_sample(outliers, overlay_fn=overlay_fn, unique_sample=False, title="File")
 
 
 def overlay_features(ax, image, label):
@@ -67,7 +89,7 @@ def overlay_features(ax, image, label):
 
 
 def plot_feature_differences(df, feature_cols, label_col="Label", agg="mean"):
-    rows, cols = 3, 2
+    rows, cols = len(feature_cols) // 2, 2
     fig, axes = plt.subplots(rows, cols, figsize=(12, 10))
     axes = axes.ravel()
 
@@ -104,3 +126,43 @@ def plot_feature_distributions(df, feature_cols=None, label_col="Label", kind="s
         plt.xticks(rotation=90)
         plt.tight_layout()
         plt.show()
+
+def plot_feature_histograms(df, feature_cols=None, label_col="Label", kind="hist"):
+    if feature_cols is None:
+        feature_cols = [c for c in df.columns if c not in ["Image", label_col]]
+
+    for col in feature_cols:
+        plt.figure(figsize=(12, 5))
+
+        if kind == "hist":
+            sns.histplot(data=df, x=col, hue=label_col, kde=False, bins=20)
+        elif kind == "kde":
+            # suggested by chatgpt
+            sns.kdeplot(data=df, x=col, hue=label_col, fill=True)
+        else:
+            raise ValueError(f"Unknown kind: {kind}")
+        
+        plt.title(f"{col} distribution by {label_col}")
+        plt.xlabel(col)
+        plt.tight_layout()
+        plt.show()
+
+def plot_feature_pairplot(df, feature_cols=None, label_col="Label"):
+    if feature_cols is None:
+        feature_cols = [c for c in df.columns if c not in ["Image", label_col]]
+
+    # suggested by teacher
+    sns.pairplot(df[feature_cols + [label_col]], hue=label_col, corner=True)
+    plt.suptitle("Pairplot of Feature Relationships", y=1.02)
+    plt.show()
+
+def plot_feature_correlation(df, feature_cols=None):
+    if feature_cols is None:
+        feature_cols = [c for c in df.columns if c not in ["Image", "Label"]]
+
+    corr = df[feature_cols].corr()
+    plt.figure(figsize=(12, 5))
+    sns.heatmap(corr, annot=True, cmap="coolwarm", fmt=".2f")
+    plt.title("Feature Correlation Matrix")
+    plt.tight_layout()
+    plt.show()
