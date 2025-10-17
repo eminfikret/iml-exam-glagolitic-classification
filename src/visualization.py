@@ -5,10 +5,14 @@ from matplotlib import pyplot as plt
 from skimage.measure import find_contours
 
 from src.measure import get_max_region
+from src.preprocessing import get_outlier_mask
 from src.utils import get_unique_sample
 
+
 # TODO: break downn methods
-def show_sample(df, col="Image", overlay_fn=None, unique_sample=True, title="Label"):
+
+# TODO: simplify this method, unique sample can be done outside
+def show_sample(df, col="Image", overlay_fn=None, unique_sample=True, show_index=False):
     if unique_sample:
         df = get_unique_sample(df)
 
@@ -21,10 +25,10 @@ def show_sample(df, col="Image", overlay_fn=None, unique_sample=True, title="Lab
         ax = axes[i]
         ax.imshow(getattr(row, col), cmap="gray")
         
-        if title == "Label":
+        if show_index:
+            ax.set_title(f"{row.Index}: {row.Label}")
+        else:
             ax.set_title(row.Label)
-        elif title == "File":
-            ax.set_title(row.File, fontsize=6)
 
         if overlay_fn:
             overlay_fn(ax, getattr(row, col), row.Label)
@@ -34,22 +38,16 @@ def show_sample(df, col="Image", overlay_fn=None, unique_sample=True, title="Lab
 
     plt.tight_layout(); plt.show()
 
-
+# TODO: remove this method, use get_outliers and show_sample separately
 def show_outliers(df, feature_cols=None, overlay_fn=None, k=1.5):
-    for feature in feature_cols:
-        # TODO: make this a method for feature analysis 1
-        q1, q3 = df[feature].quantile([0.25, 0.75])
-        iqr = q3 - q1
-        lower, upper = q1 - k * iqr, q3 + k * iqr
-        outliers = df[(df[feature] < lower) | (df[feature] > upper)]
-
-        print(f"\nFeature: {feature}")
-        print(f"Found {len(outliers)} outliers")
-
-        if len(outliers) > 0:
-            show_sample(outliers, overlay_fn=overlay_fn, unique_sample=False, title="File")
+    mask = get_outlier_mask(df, feature_cols, k)
+    outliers = df[mask]
+    print(f"Found {len(outliers)} total outliers across {len(feature_cols)} features")
+    if len(outliers) > 0:
+        show_sample(outliers, overlay_fn=overlay_fn, unique_sample=False, show_index=True)
 
 
+# ref chatgpt
 def overlay_features(ax, image, label):
     region = get_max_region(image)
 
