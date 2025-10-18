@@ -1,3 +1,4 @@
+import math
 import numpy as np
 import seaborn as sns
 
@@ -87,8 +88,8 @@ def overlay_features(ax, image, label):
 
 
 def plot_feature_differences(df, feature_cols, label_col="Label", agg="mean"):
-    rows, cols = len(feature_cols) // 2, 2
-    fig, axes = plt.subplots(rows, cols, figsize=(12, 10))
+    rows, cols = math.ceil(len(feature_cols) / 2), 2
+    fig, axes = plt.subplots(rows, cols, figsize=(12, 15))
     axes = axes.ravel()
 
     grouped = getattr(df.groupby(label_col)[feature_cols], agg)()
