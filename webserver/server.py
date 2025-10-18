@@ -1,10 +1,15 @@
-from flask import Flask, json, request
-from flask_cors import CORS
 import uuid, os
+
+from flask_cors import CORS
+from flask import Flask, json, request
+
+from classes.model import GlagoliticModel
+
 
 api = Flask(__name__, static_url_path='')
 # Enable CORS for this application (accessible from all domains)
 CORS(api)
+model = GlagoliticModel() 
 
 @api.route('/')
 def root():
@@ -23,12 +28,19 @@ def classify_sample():
   ## Path of file is in variable `temp_file
   ########################################################################
 
+  try:
+      # Use your ML model to classify
+      result = model.predict_image(temp_file)
+  except Exception as e:
+      print(f"Error during classification: {e}")
+      result = json.dumps({"error": "Failed to process image"})
+  
   # Delete the temporary file
   if os.path.exists(temp_file):
     os.remove(temp_file)
 
   # Return JSON object with label and accuracy
-  return json.dumps({"label": "person", "accuracy": 0.8})
+  return result
 
 if __name__ == '__main__':
   api.run()
