@@ -16,3 +16,12 @@ def get_outlier_mask(df, features, k=1.5):
 def get_outliers(df, features, k=1.5):
     mask = get_outlier_mask(df, features, k)
     return df[mask]
+
+def get_outliers_by_label(df, features, k=1.5, label_col="Label"):
+    outlier_indices = []
+
+    for _, group in df.groupby(label_col):
+        mask = get_outlier_mask(group, features, k)
+        outlier_indices.extend(group[mask].index)
+
+    return df.loc[outlier_indices]
