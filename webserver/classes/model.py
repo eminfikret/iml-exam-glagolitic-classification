@@ -117,22 +117,21 @@ class GlagoliticModel:
         X = pd.DataFrame([feats[self.top_features]], columns=self.top_features)
         X_scaled = pd.DataFrame(self.scaler.transform(X), columns=self.top_features)
 
-        label = self.model.predict(X_scaled)[0]
+        print("----------------")
+        proba = self.model.predict_proba(X_scaled)[0]
+        print(proba)
 
-        # in case the model is also traing with probability=True
-        if hasattr(self.model, "predict_proba"):
-            proba = self.model.predict_proba(X_scaled)
-            confidence = float(np.max(proba))
-        elif hasattr(self.model, "decision_function"):
-            score = self.model.decision_function(X_scaled)
-            if isinstance(score, np.ndarray):
-                score = np.array(score).flatten()
-                score = np.max(np.abs(score))
-            confidence = float(1 / (1 + np.exp(-score)))
-        else:
-            confidence = 1.0
+        label_index = int(np.argmax(proba))
+        print(label_index)
 
+        label = self.model.classes_[label_index]
+        print(label)
+
+        confidence = float(proba[label_index])
+        print(confidence)
+        print("----------------")
+        
         return json.dumps({
             "label": str(label),
-            "accuracy": confidence
+            "accuracy": round(confidence, 4)
         })
