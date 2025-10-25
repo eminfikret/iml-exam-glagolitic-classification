@@ -114,6 +114,7 @@ def plot_feature_distributions(df, feature_cols=None, label_col="Label", kind="s
         plt.figure(figsize=(12, 5))
         
         if kind == "strip":
+             # suggested by chatgpt
             sns.stripplot(x=label_col, y=col, data=df)
         elif kind == "box":
             sns.boxplot(x=label_col, y=col, data=df)
